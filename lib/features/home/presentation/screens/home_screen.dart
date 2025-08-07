@@ -95,19 +95,33 @@ class HomeScreen extends ConsumerWidget {
           crossAxisCount: 3,
           crossAxisSpacing: 10,
           mainAxisSpacing: 10,
-          children: const [
-            Icon(Icons.chat, size: 50),
-            Icon(Icons.forum, size: 50),
-            Icon(Icons.folder, size: 50),
-            Icon(Icons.work, size: 50),
-            Icon(Icons.credit_card, size: 50),
-            Icon(Icons.schedule, size: 50),
-            Icon(Icons.check_circle, size: 50),
-            Icon(Icons.more_horiz, size: 50),
-            Icon(Icons.apps, size: 50),
+          children: [
+            _buildToolItem(icon: Icons.chat, label: 'Chatbot'),
+            _buildToolItem(icon: Icons.forum, label: 'Forum'),
+            _buildToolItem(icon: Icons.folder, label: 'Resources'),
+            _buildToolItem(icon: Icons.work, label: 'Workshops'),
+            _buildToolItem(icon: Icons.credit_card, label: 'Cards'),
+            _buildToolItem(icon: Icons.schedule, label: 'Routine'),
+            _buildToolItem(icon: Icons.check_circle, label: 'Attendance'),
+            _buildToolItem(icon: Icons.more_horiz, label: 'More'),
+            _buildToolItem(icon: Icons.apps, label: 'Apps'),
           ],
         ),
       ],
+    );
+  }
+
+  Widget _buildToolItem({required IconData icon, required String label}) {
+    return InkWell(
+      onTap: () {},
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(icon, size: 50),
+          const SizedBox(height: 5),
+          Text(label),
+        ],
+      ),
     );
   }
 
