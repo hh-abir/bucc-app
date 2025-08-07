@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../providers/auth_provider.dart';
+import '../providers/user_provider.dart';
 
 class LoginScreen extends ConsumerWidget {
   final _emailController = TextEditingController();
@@ -40,6 +41,7 @@ class LoginScreen extends ConsumerWidget {
                     const SnackBar(content: Text('Login Failed')),
                   ),
                   (user) {
+                    ref.read(userProvider.notifier).state = user;
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(content: Text('Login Successful')),
                     );

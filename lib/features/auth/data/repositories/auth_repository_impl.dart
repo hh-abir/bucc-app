@@ -16,7 +16,6 @@ class AuthRepositoryImpl implements AuthRepository {
     required this.tokenRepository,
   });
 
-  
   Future<Either<Failure, User>> login(String email, String password) async {
     try {
       final response = await remoteDataSource.login(email, password);
@@ -34,7 +33,6 @@ class AuthRepositoryImpl implements AuthRepository {
       return Left(ServerFailure());
     }
   }
-
 
   @override
   Future<Either<Failure, void>> logout() async {

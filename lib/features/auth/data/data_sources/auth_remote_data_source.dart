@@ -20,10 +20,8 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
         'https://0093eeb27b30.ngrok-free.app/api/v2/auth/login',
         data: {'email': email, 'password': password},
       );
-      print("Login response: ${response}");
       return response;
     } catch (e) {
-      print("Login failed: $e");
       rethrow;
     }
   }
