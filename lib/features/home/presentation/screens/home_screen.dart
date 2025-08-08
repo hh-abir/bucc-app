@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+
+import 'package:bucc_app/features/home/presentation/widgets/greeting.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -65,14 +68,16 @@ class HomeScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'Hi, ${user?.name ?? ''}',
-                  style: Theme.of(context).textTheme.headlineSmall,
+                GreetingWithQuote(
+                  userName: user?.name,
+                  avatarUrl:
+                      user?.profileImage ??
+                      'https://static.vecteezy.com/system/resources/previews/005/544/718/non_2x/profile-icon-design-free-vector.jpg',
                 ),
                 const SizedBox(height: 20),
                 _buildOngoingClassCard(ref),
                 const SizedBox(height: 20),
-                _buildOngoingEventCard(),
+                _buildOngoingEventCard(context),
                 const SizedBox(height: 20),
                 _buildUpcomingEvents(),
                 const SizedBox(height: 20),
@@ -88,6 +93,85 @@ class HomeScreen extends ConsumerWidget {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildGreetingSection(
+    BuildContext context,
+    String? userName,
+    String? avatarUrl,
+  ) {
+    final now = DateTime.now();
+    String greeting;
+
+    if (now.hour >= 5 && now.hour < 12) {
+      greeting = 'Good Morning';
+    } else if (now.hour >= 12 && now.hour < 17) {
+      greeting = 'Good Afternoon';
+    } else if (now.hour >= 17 && now.hour < 21) {
+      greeting = 'Good Evening';
+    } else {
+      greeting = 'Good Night';
+    }
+
+    // Example quote and author
+    const quote = "The only way to do great work is to love what you do.";
+    const author = "Steve Jobs";
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                '$greeting, ${userName ?? ''}',
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
+            ),
+            CircleAvatar(
+              radius: 24,
+              backgroundImage: avatarUrl != null
+                  ? NetworkImage(avatarUrl)
+                  : null,
+              child: avatarUrl == null
+                  ? const Icon(Icons.person, size: 30)
+                  : null,
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Card(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          elevation: 4,
+          color: Colors.blue.shade50,
+          child: Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '“$quote”',
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                    fontStyle: FontStyle.italic,
+                    color: Colors.blue.shade900,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  '- $author',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: Colors.blue.shade700,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -216,7 +300,6 @@ class HomeScreen extends ConsumerWidget {
       final dateTime = format.parse(timeString);
       return TimeOfDay.fromDateTime(dateTime);
     } catch (e) {
-      print('Error parsing time: $timeString - $e');
       return const TimeOfDay(hour: 0, minute: 0);
     }
   }
@@ -226,10 +309,6 @@ class HomeScreen extends ConsumerWidget {
     DateTime startTime,
     DateTime endTime,
   ) {
-    print('Current DateTime: $currentTime');
-    print('Start DateTime: $startTime');
-    print('End DateTime: $endTime');
-
     return currentTime.isAfter(startTime) && currentTime.isBefore(endTime);
   }
 
@@ -241,14 +320,20 @@ class HomeScreen extends ConsumerWidget {
       final outputFormat = DateFormat("h:mm a");
       return outputFormat.format(dateTime);
     } catch (e) {
-      print('Error formatting time: $timeString - $e');
       return timeString; // Return original string if parsing fails
     }
   }
 
-  Widget _buildOngoingEventCard() {
+  Widget _buildOngoingEventCard(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    // Make card width 85% of screen width, max 400, min 280
+    final cardWidth = math
+        .min(math.max(screenWidth * 0.85, 280), 400)
+        .toDouble();
+
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      width: cardWidth,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
@@ -266,7 +351,7 @@ class HomeScreen extends ConsumerWidget {
             // Background image
             SizedBox(
               height: 220,
-              width: double.infinity,
+              width: cardWidth,
               child: Image.network(
                 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?q=80&w=2070&auto=format&fit=crop',
                 fit: BoxFit.cover,
@@ -276,6 +361,7 @@ class HomeScreen extends ConsumerWidget {
             // Dark gradient overlay
             Container(
               height: 220,
+              width: cardWidth,
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
@@ -342,9 +428,9 @@ class HomeScreen extends ConsumerWidget {
 
                     const SizedBox(height: 6),
 
-                    Text(
-                      'Flutter Workshop by Hasib Hossain Abir',
-                      style: const TextStyle(
+                    const Text(
+                      'Flutter Workshop',
+                      style: TextStyle(
                         color: Colors.white,
                         fontSize: 24,
                         fontWeight: FontWeight.bold,
