@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'dart:math';
+import 'package:go_router/go_router.dart';
 
 import '../../../auth/presentation/providers/user_provider.dart';
 
@@ -28,7 +28,7 @@ class HomeScreen extends ConsumerWidget {
                 const SizedBox(height: 20),
                 _buildUpcomingEvents(),
                 const SizedBox(height: 20),
-                _buildToolsGrid(),
+                _buildToolsGrid(context),
                 const SizedBox(height: 20),
                 _buildAnnouncements(),
                 const SizedBox(height: 20),
@@ -45,7 +45,8 @@ class HomeScreen extends ConsumerWidget {
 
   Widget _buildOngoingEventCard() {
     return _buildBannerCard(
-      imageUrl: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+      imageUrl:
+          'https://images.unsplash.com/photo-1523240795612-9a054b0db644?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
       title: 'Ongoing Event',
       eventName: 'Flutter Workshop',
       location: 'Room 301',
@@ -60,7 +61,10 @@ class HomeScreen extends ConsumerWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text('Upcoming Events', style: TextStyle(fontWeight: FontWeight.bold)),
+            const Text(
+              'Upcoming Events',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
             TextButton(onPressed: () {}, child: const Text('View All')),
           ],
         ),
@@ -71,7 +75,8 @@ class HomeScreen extends ConsumerWidget {
             itemCount: 5,
             itemBuilder: (context, index) {
               return _buildBannerCard(
-                imageUrl: 'https://images.unsplash.com/photo-1511578314322-379afb476865?q=80&w=2062&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+                imageUrl:
+                    'https://images.unsplash.com/photo-1511578314322-379afb476865?q=80&w=2062&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
                 title: 'Upcoming Event',
                 eventName: 'Event $index',
                 location: 'Online',
@@ -84,36 +89,87 @@ class HomeScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildToolsGrid() {
+  Widget _buildToolsGrid(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text('Tools', style: TextStyle(fontWeight: FontWeight.bold)),
         const SizedBox(height: 10),
         GridView.count(
+          physics: const NeverScrollableScrollPhysics(), // Disable scrolling
           shrinkWrap: true,
           crossAxisCount: 3,
           crossAxisSpacing: 10,
           mainAxisSpacing: 10,
           children: [
-            _buildToolItem(icon: Icons.chat, label: 'Chatbot'),
-            _buildToolItem(icon: Icons.forum, label: 'Forum'),
-            _buildToolItem(icon: Icons.folder, label: 'Resources'),
-            _buildToolItem(icon: Icons.work, label: 'Workshops'),
-            _buildToolItem(icon: Icons.credit_card, label: 'Cards'),
-            _buildToolItem(icon: Icons.schedule, label: 'Routine'),
-            _buildToolItem(icon: Icons.check_circle, label: 'Attendance'),
-            _buildToolItem(icon: Icons.more_horiz, label: 'More'),
-            _buildToolItem(icon: Icons.apps, label: 'Apps'),
+            _buildToolItem(
+              context,
+              icon: Icons.chat,
+              label: 'Chatbot',
+              route: '/chatbot',
+            ),
+            _buildToolItem(
+              context,
+              icon: Icons.forum,
+              label: 'Forum',
+              route: '/forum',
+            ),
+            _buildToolItem(
+              context,
+              icon: Icons.folder,
+              label: 'Resources',
+              route: '/resources',
+            ),
+            _buildToolItem(
+              context,
+              icon: Icons.work,
+              label: 'Workshops',
+              route: '/workshops',
+            ),
+            _buildToolItem(
+              context,
+              icon: Icons.credit_card,
+              label: 'Cards',
+              route: '/cards',
+            ),
+            _buildToolItem(
+              context,
+              icon: Icons.schedule,
+              label: 'Routine',
+              route: '/routine',
+            ),
+            _buildToolItem(
+              context,
+              icon: Icons.check_circle,
+              label: 'Attendance',
+              route: '/attendance',
+            ),
+            _buildToolItem(
+              context,
+              icon: Icons.more_horiz,
+              label: 'More',
+              route: '/more',
+            ),
+            _buildToolItem(
+              context,
+              icon: Icons.apps,
+              label: 'Apps',
+              route: '/apps',
+            ),
           ],
         ),
       ],
     );
   }
 
-  Widget _buildToolItem({required IconData icon, required String label}) {
+  Widget _buildToolItem(
+    BuildContext context, {
+    required IconData icon,
+    required String label,
+    required String route,
+  }) {
     return InkWell(
-      onTap: () {},
+      onTap: () => context.push(route),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -147,9 +203,7 @@ class HomeScreen extends ConsumerWidget {
               height: double.infinity,
             ),
             Container(
-              decoration: BoxDecoration(
-                color: Colors.black.withOpacity(0.5),
-              ),
+              decoration: BoxDecoration(color: Colors.black.withOpacity(0.5)),
             ),
             Padding(
               padding: const EdgeInsets.all(16.0),
@@ -157,18 +211,38 @@ class HomeScreen extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  Text(title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-                  Text(eventName, style: const TextStyle(color: Colors.white, fontSize: 20)),
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  Text(
+                    eventName,
+                    style: const TextStyle(color: Colors.white, fontSize: 20),
+                  ),
                   Row(
                     children: [
-                      const Icon(Icons.location_on, color: Colors.white, size: 16),
+                      const Icon(
+                        Icons.location_on,
+                        color: Colors.white,
+                        size: 16,
+                      ),
                       const SizedBox(width: 4),
-                      Text(location, style: const TextStyle(color: Colors.white)),
+                      Text(
+                        location,
+                        style: const TextStyle(color: Colors.white),
+                      ),
                     ],
                   ),
                   Row(
                     children: [
-                      const Icon(Icons.access_time, color: Colors.white, size: 16),
+                      const Icon(
+                        Icons.access_time,
+                        color: Colors.white,
+                        size: 16,
+                      ),
                       const SizedBox(width: 4),
                       Text(time, style: const TextStyle(color: Colors.white)),
                     ],

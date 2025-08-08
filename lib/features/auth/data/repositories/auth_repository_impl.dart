@@ -16,6 +16,7 @@ class AuthRepositoryImpl implements AuthRepository {
     required this.tokenRepository,
   });
 
+  @override
   Future<Either<Failure, User>> login(String email, String password) async {
     try {
       final response = await remoteDataSource.login(email, password);
