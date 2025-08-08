@@ -15,7 +15,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   @override
   Future<Response> login(String email, String password) async {
     try {
-      print("Attempting to login with email: $email and password: $password");
+      
       final response = await dio.post(
         "${ApiConstants.baseUrl}/api/v2/auth/login",
         data: {'email': email, 'password': password},

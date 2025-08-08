@@ -1,5 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
+import '../../../../core/data/services/shared_preferences_service.dart';
 
 import '../../../../core/error/failures.dart';
 import '../../domain/entities/user.dart';
@@ -40,6 +41,7 @@ class AuthRepositoryImpl implements AuthRepository {
     try {
       await remoteDataSource.logout();
       await tokenRepository.clearTokens();
+      await SharedPreferencesService().removeUser(); // Remove user from shared preferences
       return const Right(null);
     } catch (e) {
       return Left(ServerFailure());

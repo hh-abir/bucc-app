@@ -93,8 +93,7 @@ class PersonalInformationScreen extends ConsumerWidget {
           const Text('Socials:', style: TextStyle(fontWeight: FontWeight.bold)),
           const SizedBox(height: 8.0),
           ...socials
-              .map((social) => Text('${social.platform}: ${social.url}'))
-              .toList(),
+              .map((social) => Text('${social.platform}: ${social.url}')),
         ],
       ),
     );

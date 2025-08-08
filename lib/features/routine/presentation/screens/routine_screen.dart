@@ -225,7 +225,7 @@ class RoutineScreen extends ConsumerWidget {
     }
 
     return Container(
-      color: conflictingCourses.length > 1 ? Colors.red.withOpacity(0.5) : null,
+      color: conflictingCourses.length > 1 ? Colors.red.withAlpha((255 * 0.5).round()) : null,
       child: Text(
         conflictingCourses
             .map((c) {

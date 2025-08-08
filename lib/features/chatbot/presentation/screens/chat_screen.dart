@@ -112,7 +112,7 @@ class _ChatbotScreenState extends ConsumerState<ChatbotScreen> {
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
+                    color: Colors.black.withAlpha((255 * 0.05).round()),
                     offset: const Offset(0, 2),
                     blurRadius: 6,
                   ),

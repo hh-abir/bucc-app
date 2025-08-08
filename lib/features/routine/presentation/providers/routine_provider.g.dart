@@ -6,7 +6,7 @@ part of 'routine_provider.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$fetchCoursesHash() => r'4877e3ebe890a8a583acc98f8b093c0127031a00';
+String _$fetchCoursesHash() => r'5d0cf0f07c031f6c33af1bb59efe370a79e763aa';
 
 /// See also [fetchCourses].
 @ProviderFor(fetchCourses)

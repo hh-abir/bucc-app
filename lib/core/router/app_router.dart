@@ -25,16 +25,7 @@ final router = GoRouter(
     final accessToken = await tokenRepository.getAccessToken();
 
     final isAuthRoute = state.uri.toString() == '/';
-    final isToolRoute =
-        state.uri.toString().startsWith('/chatbot') ||
-        state.uri.toString().startsWith('/forum') ||
-        state.uri.toString().startsWith('/resources') ||
-        state.uri.toString().startsWith('/workshops') ||
-        state.uri.toString().startsWith('/cards') ||
-        state.uri.toString().startsWith('/routine') ||
-        state.uri.toString().startsWith('/attendance') ||
-        state.uri.toString().startsWith('/more') ||
-        state.uri.toString().startsWith('/personal_information');
+    
 
     if (accessToken == null && !isAuthRoute) {
       return '/';

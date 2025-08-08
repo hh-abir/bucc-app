@@ -203,7 +203,7 @@ class HomeScreen extends ConsumerWidget {
               height: double.infinity,
             ),
             Container(
-              decoration: BoxDecoration(color: Colors.black.withOpacity(0.5)),
+              decoration: BoxDecoration(color: Colors.black.withAlpha((255 * 0.5).round())),
             ),
             Padding(
               padding: const EdgeInsets.all(16.0),

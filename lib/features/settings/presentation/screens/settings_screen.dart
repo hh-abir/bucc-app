@@ -105,9 +105,9 @@ class SettingsScreen extends ConsumerWidget {
                   title: const Text('Dark Mode'),
                   value: themeMode == ThemeMode.dark,
                   onChanged: (bool value) {
-                    ref.read(themeModeProvider.notifier).state = value
+                    ref.read(themeModeProvider.notifier).setThemeMode(value
                         ? ThemeMode.dark
-                        : ThemeMode.light;
+                        : ThemeMode.light);
                   },
                 ),
                 const Divider(height: 30),

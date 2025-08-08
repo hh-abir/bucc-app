@@ -1,16 +1,17 @@
 import 'package:bucc_app/features/routine/domain/entities/course_model.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:dio/dio.dart';
-import '../../domain/entities/course_model.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 
 part 'routine_provider.g.dart';
 
 @riverpod
-Future<List<Course>> fetchCourses(FetchCoursesRef ref) async {
+Future<List<Course>> fetchCourses(Ref ref) async {
   final dio = Dio();
-  print('Fetching courses... ');
+  
   final response = await dio.get('https://usis-cdn.eniamza.com/connect.json');
-  print('Response: ${response.data}');
+  
   final courses = (response.data as List)
       .map((e) => Course.fromJson(e))
       .toList();
