@@ -10,11 +10,26 @@ class RoutineScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final coursesAsyncValue = ref.watch(fetchCoursesProvider);
-    final addedCourses = ref.watch(addedCoursesProvider);
+    final addedCoursesAsyncValue = ref.watch(addedCoursesProvider);
     final searchQuery = ref.watch(searchQueryProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Routine')),
+      appBar: AppBar(
+        title: const Text('Routine'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.save),
+            onPressed: () async {
+              await ref.read(addedCoursesProvider.notifier).saveCourses();
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Courses saved!')),
+                );
+              }
+            },
+          ),
+        ],
+      ),
       body: coursesAsyncValue.when(
         data: (courses) {
           final filteredCourses = courses
@@ -23,7 +38,8 @@ class RoutineScreen extends ConsumerWidget {
                   searchQuery.toLowerCase(),
                 ),
               )
-              .toList();
+              .toList()
+              ..sort((a, b) => a.sectionName.compareTo(b.sectionName));
 
           return SingleChildScrollView(
             child: Padding(
@@ -64,39 +80,51 @@ class RoutineScreen extends ConsumerWidget {
                     'Added Courses',
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
-                  ListView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: addedCourses.length,
-                    itemBuilder: (context, index) {
-                      final course = addedCourses[index];
-                      return ListTile(
-                        title: Text(course.courseCode),
-                        subtitle: Text(course.sectionName),
-                        trailing: IconButton(
-                          icon: const Icon(Icons.remove),
-                          onPressed: () => ref
-                              .read(addedCoursesProvider.notifier)
-                              .removeCourse(course),
-                        ),
-                      );
-                    },
+                  addedCoursesAsyncValue.when(
+                    data: (addedCourses) => ListView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: addedCourses.length,
+                      itemBuilder: (context, index) {
+                        final course = addedCourses[index];
+                        return ListTile(
+                          title: Text(course.courseCode),
+                          subtitle: Text(course.sectionName),
+                          trailing: IconButton(
+                            icon: const Icon(Icons.remove),
+                            onPressed: () => ref
+                                .read(addedCoursesProvider.notifier)
+                                .removeCourse(course),
+                          ),
+                        );
+                      },
+                    ),
+                    loading: () => const CircularProgressIndicator(),
+                    error: (err, stack) => Text('Error: $err'),
                   ),
                   const Divider(),
                   const Text(
                     'Class Timetable',
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: _buildClassTimetable(addedCourses),
+                  addedCoursesAsyncValue.when(
+                    data: (addedCourses) => SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: _buildClassTimetable(addedCourses),
+                    ),
+                    loading: () => const CircularProgressIndicator(),
+                    error: (err, stack) => Text('Error: $err'),
                   ),
                   const Divider(),
                   const Text(
                     'Exam Timetable',
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
-                  _buildExamTimetable(addedCourses),
+                  addedCoursesAsyncValue.when(
+                    data: (addedCourses) => _buildExamTimetable(addedCourses),
+                    loading: () => const CircularProgressIndicator(),
+                    error: (err, stack) => Text('Error: $err'),
+                  ),
                   const SizedBox(height: 50),
                 ],
               ),
@@ -136,9 +164,11 @@ class RoutineScreen extends ConsumerWidget {
             onPressed: () {
               ref.read(addedCoursesProvider.notifier).addCourse(course);
               Navigator.of(context).pop();
-              ScaffoldMessenger.of(
-                context,
-              ).showSnackBar(const SnackBar(content: Text('Course added')));
+              if (context.mounted) {
+                ScaffoldMessenger.of(
+                  context,
+                ).showSnackBar(const SnackBar(content: Text('Course added')));
+              }
             },
             child: const Text('Add Course'),
           ),

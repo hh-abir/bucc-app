@@ -2,6 +2,7 @@ import 'package:bucc_app/features/routine/domain/entities/course_model.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:bucc_app/core/data/services/shared_preferences_service.dart';
 
 
 part 'routine_provider.g.dart';
@@ -21,14 +22,20 @@ Future<List<Course>> fetchCourses(Ref ref) async {
 @riverpod
 class AddedCourses extends _$AddedCourses {
   @override
-  List<Course> build() => [];
+  Future<List<Course>> build() async {
+    return await SharedPreferencesService().getAddedCourses();
+  }
 
   void addCourse(Course course) {
-    state = [...state, course];
+    state = AsyncValue.data([...state.value!, course]);
   }
 
   void removeCourse(Course course) {
-    state = state.where((c) => c.sectionId != course.sectionId).toList();
+    state = AsyncValue.data(state.value!.where((c) => c.sectionId != course.sectionId).toList());
+  }
+
+  Future<void> saveCourses() async {
+    await SharedPreferencesService().saveAddedCourses(state.value!);
   }
 }
 

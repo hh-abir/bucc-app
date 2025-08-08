@@ -23,12 +23,12 @@ final fetchCoursesProvider = AutoDisposeFutureProvider<List<Course>>.internal(
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef FetchCoursesRef = AutoDisposeFutureProviderRef<List<Course>>;
-String _$addedCoursesHash() => r'6a7ddfa58f4b4398684d1dcdc3c5121ab8d3939d';
+String _$addedCoursesHash() => r'662c9777b6f6eb22ae19dcd49c36115d5b9c4e40';
 
 /// See also [AddedCourses].
 @ProviderFor(AddedCourses)
 final addedCoursesProvider =
-    AutoDisposeNotifierProvider<AddedCourses, List<Course>>.internal(
+    AutoDisposeAsyncNotifierProvider<AddedCourses, List<Course>>.internal(
       AddedCourses.new,
       name: r'addedCoursesProvider',
       debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
@@ -38,7 +38,7 @@ final addedCoursesProvider =
       allTransitiveDependencies: null,
     );
 
-typedef _$AddedCourses = AutoDisposeNotifier<List<Course>>;
+typedef _$AddedCourses = AutoDisposeAsyncNotifier<List<Course>>;
 String _$searchQueryHash() => r'ed7f243b08e294b7bf1cc88163fdfccd86c954e5';
 
 /// See also [SearchQuery].

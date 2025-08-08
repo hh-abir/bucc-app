@@ -36,7 +36,7 @@ class _ChatbotScreenState extends ConsumerState<ChatbotScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Nimbus Chatbot'),
-        backgroundColor: Colors.blue.shade700,
+        
         elevation: 2,
       ),
       body: SafeArea(
@@ -88,10 +88,10 @@ class _ChatbotScreenState extends ConsumerState<ChatbotScreen> {
               padding: const EdgeInsets.only(right: 8.0, left: 4),
               child: CircleAvatar(
                 radius: 18,
-                backgroundColor: Colors.blue.shade700,
-                child: const Icon(
+                backgroundColor: Theme.of(context).colorScheme.primary,
+                child: Icon(
                   Icons.smart_toy,
-                  color: Colors.white,
+                  color: Theme.of(context).colorScheme.onPrimary,
                   size: 22,
                 ),
               ),
@@ -103,7 +103,7 @@ class _ChatbotScreenState extends ConsumerState<ChatbotScreen> {
               ),
               padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
               decoration: BoxDecoration(
-                color: isUser ? Colors.blue.shade600 : Colors.grey.shade200,
+                color: isUser ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.surfaceContainerHighest,
                 borderRadius: BorderRadius.only(
                   topLeft: const Radius.circular(16),
                   topRight: const Radius.circular(16),
@@ -112,7 +112,7 @@ class _ChatbotScreenState extends ConsumerState<ChatbotScreen> {
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withAlpha((255 * 0.05).round()),
+                    color: Theme.of(context).colorScheme.shadow.withAlpha((255 * 0.05).round()),
                     offset: const Offset(0, 2),
                     blurRadius: 6,
                   ),
@@ -121,7 +121,7 @@ class _ChatbotScreenState extends ConsumerState<ChatbotScreen> {
               child: Text(
                 msg.text,
                 style: TextStyle(
-                  color: isUser ? Colors.white : Colors.black87,
+                  color: isUser ? Theme.of(context).colorScheme.onPrimary : Theme.of(context).colorScheme.onSurfaceVariant,
                   fontSize: 16,
                   height: 1.3,
                 ),
@@ -134,8 +134,8 @@ class _ChatbotScreenState extends ConsumerState<ChatbotScreen> {
               padding: const EdgeInsets.only(left: 8.0, right: 4),
               child: CircleAvatar(
                 radius: 18,
-                backgroundColor: Colors.blue.shade900,
-                child: const Icon(Icons.person, color: Colors.white, size: 22),
+                backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+                child: Icon(Icons.person, color: Theme.of(context).colorScheme.onPrimaryContainer, size: 22),
               ),
             ),
         ],
@@ -146,7 +146,7 @@ class _ChatbotScreenState extends ConsumerState<ChatbotScreen> {
   Widget _buildInputArea() {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      color: Colors.white,
+      color: Theme.of(context).colorScheme.surface,
       child: Row(
         children: [
           Expanded(
@@ -155,30 +155,31 @@ class _ChatbotScreenState extends ConsumerState<ChatbotScreen> {
               textInputAction: TextInputAction.send,
               decoration: InputDecoration(
                 hintText: 'Type a message...',
+                hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withAlpha((255 * 0.6).round())),
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 16,
                   vertical: 12,
                 ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(24),
-                  borderSide: BorderSide(color: Colors.grey.shade300),
+                  borderSide: BorderSide(color: Theme.of(context).colorScheme.outline),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(24),
-                  borderSide: BorderSide(color: Colors.blue.shade400),
+                  borderSide: BorderSide(color: Theme.of(context).colorScheme.primary),
                 ),
                 filled: true,
-                fillColor: Colors.grey.shade100,
+                fillColor: Theme.of(context).colorScheme.surfaceContainerHighest,
               ),
               onSubmitted: (_) => _sendMessage(),
             ),
           ),
           const SizedBox(width: 8),
           Material(
-            color: Colors.blue.shade600,
+            color: Theme.of(context).colorScheme.primary,
             shape: const CircleBorder(),
             child: IconButton(
-              icon: const Icon(Icons.send, color: Colors.white),
+              icon: Icon(Icons.send, color: Theme.of(context).colorScheme.onPrimary),
               onPressed: _sendMessage,
               tooltip: 'Send',
             ),

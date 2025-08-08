@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../auth/presentation/providers/user_provider.dart';
+import 'package:bucc_app/features/routine/domain/entities/course_model.dart';
+import 'package:bucc_app/features/routine/presentation/providers/routine_provider.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -24,6 +26,8 @@ class HomeScreen extends ConsumerWidget {
                   style: Theme.of(context).textTheme.headlineSmall,
                 ),
                 const SizedBox(height: 20),
+                _buildOngoingClassCard(ref), // New: Ongoing Class Card
+                const SizedBox(height: 20),
                 _buildOngoingEventCard(),
                 const SizedBox(height: 20),
                 _buildUpcomingEvents(),
@@ -41,6 +45,121 @@ class HomeScreen extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  Widget _buildOngoingClassCard(WidgetRef ref) {
+    final addedCoursesAsyncValue = ref.watch(addedCoursesProvider);
+
+    return addedCoursesAsyncValue.when(
+      data: (addedCourses) {
+        final now = DateTime.now();
+        final currentDay = _getDayName(now.weekday);
+        final currentTime = TimeOfDay.fromDateTime(now);
+
+        Course? ongoingCourse;
+        String? ongoingRoom;
+        String? ongoingTime;
+
+        for (var course in addedCourses) {
+          final classSchedules = course.sectionSchedule?.classSchedules ?? [];
+          final labSchedules = course.labSchedules ?? [];
+
+          for (var schedule in classSchedules) {
+            if (schedule.day?.toLowerCase() == currentDay.toLowerCase()) {
+              final startTime = _parseAmPmTime(schedule.startTime ?? '');
+              final endTime = _parseAmPmTime(schedule.endTime ?? '');
+
+              if (_isTimeBetween(currentTime, startTime, endTime)) {
+                ongoingCourse = course;
+                ongoingRoom = course.roomName;
+                ongoingTime = '${_formatTime(schedule.startTime)} - ${_formatTime(schedule.endTime)}';
+                break;
+              }
+            }
+          }
+          if (ongoingCourse != null) break;
+
+          for (var schedule in labSchedules) {
+            if (schedule.day?.toLowerCase() == currentDay.toLowerCase()) {
+              final startTime = _parseAmPmTime(schedule.startTime ?? '');
+              final endTime = _parseAmPmTime(schedule.endTime ?? '');
+
+              if (_isTimeBetween(currentTime, startTime, endTime)) {
+                ongoingCourse = course;
+                ongoingRoom = course.labRoomName;
+                ongoingTime = '${_formatTime(schedule.startTime)} - ${_formatTime(schedule.endTime)}';
+                break;
+              }
+            }
+          }
+          if (ongoingCourse != null) break;
+        }
+
+        if (ongoingCourse != null) {
+          return _buildBannerCard(
+            imageUrl: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', // Placeholder image
+            title: 'Ongoing Class',
+            eventName: '${ongoingCourse.courseCode} - ${ongoingCourse.sectionName}',
+            location: ongoingRoom ?? 'N/A',
+            time: ongoingTime ?? 'N/A',
+          );
+        } else {
+          return const SizedBox.shrink(); // No ongoing class
+        }
+      },
+      loading: () => const CircularProgressIndicator(),
+      error: (err, stack) => Text('Error: $err'),
+    );
+  }
+
+  String _getDayName(int weekday) {
+    switch (weekday) {
+      case DateTime.monday: return 'Monday';
+      case DateTime.tuesday: return 'Tuesday';
+      case DateTime.wednesday: return 'Wednesday';
+      case DateTime.thursday: return 'Thursday';
+      case DateTime.friday: return 'Friday';
+      case DateTime.saturday: return 'Saturday';
+      case DateTime.sunday: return 'Sunday';
+      default: return '';
+    }
+  }
+
+  TimeOfDay _parseAmPmTime(String time) {
+    if (time.isEmpty) return const TimeOfDay(hour: 0, minute: 0);
+    final parts = time.split(' ');
+    final timeParts = parts[0].split(':');
+    int hour = int.parse(timeParts[0]);
+    final minute = int.parse(timeParts[1]);
+    final isPM = parts.length > 1 && parts[1].toUpperCase() == 'PM';
+
+    if (isPM && hour < 12) {
+      hour += 12;
+    } else if (!isPM && hour == 12) {
+      hour = 0;
+    }
+    return TimeOfDay(hour: hour, minute: minute);
+  }
+
+  bool _isTimeBetween(TimeOfDay currentTime, TimeOfDay startTime, TimeOfDay endTime) {
+    final currentMinutes = currentTime.hour * 60 + currentTime.minute;
+    final startMinutes = startTime.hour * 60 + startTime.minute;
+    final endMinutes = endTime.hour * 60 + endTime.minute;
+
+    return currentMinutes >= startMinutes && currentMinutes < endMinutes;
+  }
+
+  String _formatTime(String? timeString) {
+    if (timeString == null || timeString.isEmpty) return '';
+    try {
+      final time = TimeOfDay(hour: int.parse(timeString.split(':')[0]), minute: int.parse(timeString.split(':')[1]));
+      final hour = time.hourOfPeriod == 0 ? 12 : time.hourOfPeriod;
+      final minute = time.minute.toString().padLeft(2, '0');
+      final period = time.period == DayPeriod.am ? 'AM' : 'PM';
+      return '$hour:$minute $period';
+    } catch (e) {
+      return timeString; // Return original string if parsing fails
+    }
   }
 
   Widget _buildOngoingEventCard() {
@@ -76,7 +195,7 @@ class HomeScreen extends ConsumerWidget {
             itemBuilder: (context, index) {
               return _buildBannerCard(
                 imageUrl:
-                    'https://images.unsplash.com/photo-1511578314322-379afb476865?q=80&w=2062&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+                    'https://images.unsplash.com/photo-1511578314322-379afb476865?q=80&w=2062&auto=format&fit:crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
                 title: 'Upcoming Event',
                 eventName: 'Event $index',
                 location: 'Online',
