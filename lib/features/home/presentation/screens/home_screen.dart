@@ -265,9 +265,9 @@ class HomeScreen extends ConsumerWidget {
             ),
             _buildToolItem(
               context,
-              icon: Icons.more_horiz,
-              label: 'More',
-              route: '/more',
+              icon: Icons.article,
+              label: 'Blogs',
+              route: '/blogs',
             ),
             _buildToolItem(
               context,

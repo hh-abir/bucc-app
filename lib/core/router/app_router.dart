@@ -14,7 +14,8 @@ import '../../features/workshops/presentation/screens/workshops_screen.dart';
 import '../../features/cards/presentation/screens/cards_screen.dart';
 import '../../features/routine/presentation/screens/routine_screen.dart';
 import '../../features/attendance/presentation/screens/attendance_screen.dart';
-import '../../features/more/presentation/screens/more_screen.dart';
+import '../../features/blog/presentation/screens/blog_list_screen.dart';
+import '../../features/blog/presentation/screens/blog_detail_screen.dart';
 import '../di/service_locator.dart';
 import 'shell_scaffold.dart';
 
@@ -79,7 +80,13 @@ final router = GoRouter(
       path: '/attendance',
       builder: (context, state) => const AttendanceScreen(),
     ),
-    GoRoute(path: '/more', builder: (context, state) => const MoreScreen()),
+    GoRoute(path: '/blogs', builder: (context, state) => const BlogListScreen()),
+    GoRoute(
+      path: '/blogs/:blogId',
+      builder: (context, state) => BlogDetailScreen(
+        blogId: state.pathParameters['blogId']!,
+      ),
+    ),
     GoRoute(
       path: '/personal_information',
       builder: (context, state) => const PersonalInformationScreen(),
