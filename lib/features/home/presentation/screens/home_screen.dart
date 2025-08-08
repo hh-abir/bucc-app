@@ -7,6 +7,49 @@ import '../../../auth/presentation/providers/user_provider.dart';
 import 'package:bucc_app/features/routine/domain/entities/course_model.dart';
 import 'package:bucc_app/features/routine/presentation/providers/routine_provider.dart';
 
+final List<Map<String, String>> events = [
+  {
+    'imageUrl':
+        'https://www.bracucc.org/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fbucc-event4.d52e0af5.jpg&w=1920&q=75',
+    'title': 'Upcoming Event',
+    'eventName': 'Tech Fest 2025',
+    'location': 'Online',
+    'time': 'Tomorrow',
+  },
+  {
+    'imageUrl':
+        'https://www.bracucc.org/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fbucc-event5.4ee80fb1.jpg&w=1920&q=75',
+    'title': 'Upcoming Event',
+    'eventName': 'Hackathon',
+    'location': 'Campus',
+    'time': 'Next Week',
+  },
+  {
+    'imageUrl':
+        'https://www.bracucc.org/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fbucc-event3.a96e7fbd.jpg&w=1920&q=75',
+    'title': 'Upcoming Event',
+    'eventName': 'AI & ML Workshop',
+    'location': 'BRACU Auditorium',
+    'time': 'August 15',
+  },
+  {
+    'imageUrl':
+        'https://www.bracucc.org/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fbucc-event2.40739ef0.jpg&w=1920&q=75',
+    'title': 'Upcoming Event',
+    'eventName': 'UI/UX Design Bootcamp',
+    'location': 'Online',
+    'time': 'August 20',
+  },
+  {
+    'imageUrl':
+        'https://www.bracucc.org/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fbucc-event1.71674c18.jpg&w=1920&q=75',
+    'title': 'Upcoming Event',
+    'eventName': 'Cyber Security Summit',
+    'location': 'Campus',
+    'time': 'September 5',
+  },
+];
+
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -27,7 +70,7 @@ class HomeScreen extends ConsumerWidget {
                   style: Theme.of(context).textTheme.headlineSmall,
                 ),
                 const SizedBox(height: 20),
-                _buildOngoingClassCard(ref), // New: Ongoing Class Card
+                _buildOngoingClassCard(ref),
                 const SizedBox(height: 20),
                 _buildOngoingEventCard(),
                 const SizedBox(height: 20),
@@ -55,7 +98,6 @@ class HomeScreen extends ConsumerWidget {
       data: (addedCourses) {
         final now = DateTime.now();
         final currentDay = _getDayName(now.weekday);
-        final currentTime = TimeOfDay.fromDateTime(now);
 
         Course? ongoingCourse;
         String? ongoingRoom;
@@ -67,10 +109,25 @@ class HomeScreen extends ConsumerWidget {
 
           for (var schedule in classSchedules) {
             if (schedule.day?.toLowerCase() == currentDay.toLowerCase()) {
-              final startTime = _parseAmPmTime(schedule.startTime ?? '');
-              final endTime = _parseAmPmTime(schedule.endTime ?? '');
+              final startTimeOfDay = _parseAmPmTime(schedule.startTime ?? '');
+              final endTimeOfDay = _parseAmPmTime(schedule.endTime ?? '');
 
-              if (_isTimeBetween(currentTime, startTime, endTime)) {
+              final startDateTime = DateTime(
+                now.year,
+                now.month,
+                now.day,
+                startTimeOfDay.hour,
+                startTimeOfDay.minute,
+              );
+              final endDateTime = DateTime(
+                now.year,
+                now.month,
+                now.day,
+                endTimeOfDay.hour,
+                endTimeOfDay.minute,
+              );
+
+              if (_isTimeBetween(now, startDateTime, endDateTime)) {
                 ongoingCourse = course;
                 ongoingRoom = course.roomName;
                 ongoingTime =
@@ -83,10 +140,25 @@ class HomeScreen extends ConsumerWidget {
 
           for (var schedule in labSchedules) {
             if (schedule.day?.toLowerCase() == currentDay.toLowerCase()) {
-              final startTime = _parseAmPmTime(schedule.startTime ?? '');
-              final endTime = _parseAmPmTime(schedule.endTime ?? '');
+              final startTimeOfDay = _parseAmPmTime(schedule.startTime ?? '');
+              final endTimeOfDay = _parseAmPmTime(schedule.endTime ?? '');
 
-              if (_isTimeBetween(currentTime, startTime, endTime)) {
+              final startDateTime = DateTime(
+                now.year,
+                now.month,
+                now.day,
+                startTimeOfDay.hour,
+                startTimeOfDay.minute,
+              );
+              final endDateTime = DateTime(
+                now.year,
+                now.month,
+                now.day,
+                endTimeOfDay.hour,
+                endTimeOfDay.minute,
+              );
+
+              if (_isTimeBetween(now, startDateTime, endDateTime)) {
                 ongoingCourse = course;
                 ongoingRoom = course.labRoomName;
                 ongoingTime =
@@ -100,8 +172,7 @@ class HomeScreen extends ConsumerWidget {
 
         if (ongoingCourse != null) {
           return _buildBannerCard(
-            imageUrl:
-                'https://images.unsplash.com/photo-1523240795612-9a054b0db644?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', // Placeholder image
+            isOngoingClass: true,
             title: 'Ongoing Class',
             eventName:
                 '${ongoingCourse.courseCode} - ${ongoingCourse.sectionName}',
@@ -141,30 +212,25 @@ class HomeScreen extends ConsumerWidget {
   TimeOfDay _parseAmPmTime(String timeString) {
     if (timeString.isEmpty) return const TimeOfDay(hour: 0, minute: 0);
     try {
-      final format = DateFormat("HH:mm:ss"); // Changed format to HH:mm:ss
+      final format = DateFormat("HH:mm:ss");
       final dateTime = format.parse(timeString);
       return TimeOfDay.fromDateTime(dateTime);
     } catch (e) {
-      // Fallback for unexpected formats, or log the error
       print('Error parsing time: $timeString - $e');
       return const TimeOfDay(hour: 0, minute: 0);
     }
   }
 
   bool _isTimeBetween(
-    TimeOfDay currentTime,
-    TimeOfDay startTime,
-    TimeOfDay endTime,
+    DateTime currentTime,
+    DateTime startTime,
+    DateTime endTime,
   ) {
-    final currentMinutes = currentTime.hour * 60 + currentTime.minute;
-    final startMinutes = startTime.hour * 60 + startTime.minute;
-    final endMinutes = endTime.hour * 60 + endTime.minute;
+    print('Current DateTime: $currentTime');
+    print('Start DateTime: $startTime');
+    print('End DateTime: $endTime');
 
-    print('Current Time (minutes): $currentMinutes');
-    print('Start Time (minutes): $startMinutes');
-    print('End Time (minutes): $endMinutes');
-
-    return currentMinutes >= startMinutes && currentMinutes < endMinutes;
+    return currentTime.isAfter(startTime) && currentTime.isBefore(endTime);
   }
 
   String _formatTime(String? timeString) {
@@ -181,13 +247,171 @@ class HomeScreen extends ConsumerWidget {
   }
 
   Widget _buildOngoingEventCard() {
-    return _buildBannerCard(
-      imageUrl:
-          'https://images.unsplash.com/photo-1523240795612-9a054b0db644?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-      title: 'Ongoing Event',
-      eventName: 'Flutter Workshop',
-      location: 'Room 301',
-      time: '10:00 AM - 12:00 PM',
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.25),
+            blurRadius: 8,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: Stack(
+          children: [
+            // Background image
+            SizedBox(
+              height: 220,
+              width: double.infinity,
+              child: Image.network(
+                'https://images.unsplash.com/photo-1523240795612-9a054b0db644?q=80&w=2070&auto=format&fit=crop',
+                fit: BoxFit.cover,
+              ),
+            ),
+
+            // Dark gradient overlay
+            Container(
+              height: 220,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    Colors.black.withOpacity(0.7),
+                    Colors.black.withOpacity(0.25),
+                    Colors.black.withOpacity(0.7),
+                  ],
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  stops: const [0.0, 0.5, 1.0],
+                ),
+              ),
+            ),
+
+            // Content
+            Positioned.fill(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 16,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // LIVE NOW badge top-left
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.redAccent,
+                        borderRadius: BorderRadius.circular(20),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.redAccent.withOpacity(0.6),
+                            blurRadius: 8,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      child: const Text(
+                        'LIVE NOW',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                          letterSpacing: 1.2,
+                        ),
+                      ),
+                    ),
+
+                    const Spacer(),
+
+                    // Text info
+                    Text(
+                      'Ongoing Event',
+                      style: TextStyle(
+                        color: Colors.white.withOpacity(0.85),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+
+                    const SizedBox(height: 6),
+
+                    Text(
+                      'Flutter Workshop by Hasib Hossain Abir',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+
+                    const SizedBox(height: 14),
+
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.location_on,
+                                color: Colors.white70,
+                                size: 18,
+                              ),
+                              const SizedBox(width: 6),
+                              Expanded(
+                                child: Text(
+                                  'Room 301',
+                                  style: const TextStyle(
+                                    color: Colors.white70,
+                                    fontSize: 15,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+
+                        const SizedBox(width: 20),
+
+                        Flexible(
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.access_time,
+                                color: Colors.white70,
+                                size: 18,
+                              ),
+                              const SizedBox(width: 6),
+                              Expanded(
+                                child: Text(
+                                  '10:00 AM - 12:00 PM',
+                                  style: const TextStyle(
+                                    color: Colors.white70,
+                                    fontSize: 15,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -209,15 +433,14 @@ class HomeScreen extends ConsumerWidget {
           height: 200,
           child: ListView.builder(
             scrollDirection: Axis.horizontal,
-            itemCount: 5,
+            itemCount: events.length,
             itemBuilder: (context, index) {
               return _buildBannerCard(
-                imageUrl:
-                    'https://images.unsplash.com/photo-1511578314322-379afb476865?q=80&w=2062&auto=format&fit:crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-                title: 'Upcoming Event',
-                eventName: 'Event $index',
-                location: 'Online',
-                time: 'Tomorrow',
+                imageUrl: events[index]['imageUrl'],
+                title: events[index]['title'] ?? '',
+                eventName: events[index]['eventName'] ?? '',
+                location: events[index]['location'] ?? '',
+                time: events[index]['time'] ?? '',
               );
             },
           ),
@@ -241,7 +464,7 @@ class HomeScreen extends ConsumerWidget {
           children: [
             _buildToolItem(
               context,
-              icon: Icons.chat,
+              imagePath: 'assets/icons/robot.png',
               label: 'Chatbot',
               route: '/chatbot',
             ),
@@ -253,37 +476,37 @@ class HomeScreen extends ConsumerWidget {
             ),
             _buildToolItem(
               context,
-              icon: Icons.folder,
+              imagePath: 'assets/icons/treasure.png',
               label: 'Resources',
               route: '/resources',
             ),
             _buildToolItem(
               context,
-              icon: Icons.work,
+              imagePath: 'assets/icons/training.png',
               label: 'Workshops',
               route: '/workshops',
             ),
             _buildToolItem(
               context,
-              icon: Icons.credit_card,
+              imagePath: 'assets/icons/wallet.png',
               label: 'Cards',
               route: '/cards',
             ),
             _buildToolItem(
               context,
-              icon: Icons.schedule,
+              imagePath: 'assets/icons/routine.png',
               label: 'Routine',
               route: '/routine',
             ),
             _buildToolItem(
               context,
-              icon: Icons.check_circle,
+              imagePath: 'assets/icons/roll-call.png',
               label: 'Attendance',
               route: '/attendance',
             ),
             _buildToolItem(
               context,
-              icon: Icons.article,
+              imagePath: 'assets/icons/blog.png',
               label: 'Blogs',
               route: '/blogs',
             ),
@@ -301,7 +524,8 @@ class HomeScreen extends ConsumerWidget {
 
   Widget _buildToolItem(
     BuildContext context, {
-    required IconData icon,
+    IconData? icon,
+    String? imagePath,
     required String label,
     required String route,
   }) {
@@ -310,7 +534,10 @@ class HomeScreen extends ConsumerWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, size: 50),
+          if (icon != null)
+            Icon(icon, size: 50)
+          else if (imagePath != null)
+            Image.asset(imagePath, width: 50, height: 50),
           const SizedBox(height: 5),
           Text(label),
         ],
@@ -319,29 +546,47 @@ class HomeScreen extends ConsumerWidget {
   }
 
   Widget _buildBannerCard({
-    required String imageUrl,
+    String? imageUrl,
     required String title,
     required String eventName,
     required String location,
     required String time,
+    bool isOngoingClass = false,
   }) {
     return Card(
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      elevation: isOngoingClass ? 8.0 : 2.0, // Add elevation for glowing effect
+      shadowColor: isOngoingClass
+          ? Colors.blueAccent.withOpacity(0.6)
+          : null, // Glowing color
       child: SizedBox(
         height: 200,
         width: 300,
         child: Stack(
           children: [
-            Image.network(
-              imageUrl,
-              fit: BoxFit.cover,
-              width: double.infinity,
-              height: double.infinity,
-            ),
+            if (isOngoingClass)
+              Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [Colors.blue.shade700, Colors.blue.shade400],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              )
+            else if (imageUrl != null)
+              Image.network(
+                imageUrl,
+                fit: BoxFit.cover,
+                width: double.infinity,
+                height: double.infinity,
+              ),
             Container(
               decoration: BoxDecoration(
                 color: Colors.black.withAlpha((255 * 0.5).round()),
+                borderRadius: BorderRadius.circular(10),
               ),
             ),
             Padding(
@@ -439,7 +684,7 @@ class HomeScreen extends ConsumerWidget {
         Card(
           child: ListTile(
             leading: Image.network(
-              'https://images.unsplash.com/photo-1754079133236-8aa9510adc35?q=80&w=870&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+              'https://images.unsplash.com/photo-1754079133236-8aa9510adc35?q=80&w=870&auto=format&fit:crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
             ),
             title: const Text('Hack a Festa'),
             subtitle: const Text('Starts in 2 days'),
