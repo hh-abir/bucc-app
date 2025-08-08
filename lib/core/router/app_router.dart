@@ -16,6 +16,7 @@ import '../../features/routine/presentation/screens/routine_screen.dart';
 import '../../features/attendance/presentation/screens/attendance_screen.dart';
 import '../../features/blog/presentation/screens/blog_list_screen.dart';
 import '../../features/blog/presentation/screens/blog_detail_screen.dart';
+import '../../features/blog/data/models/blog_model.dart';
 import '../di/service_locator.dart';
 import 'shell_scaffold.dart';
 
@@ -84,7 +85,7 @@ final router = GoRouter(
     GoRoute(
       path: '/blogs/:blogId',
       builder: (context, state) => BlogDetailScreen(
-        blogId: state.pathParameters['blogId']!,
+        blog: state.extra as Blog,
       ),
     ),
     GoRoute(
