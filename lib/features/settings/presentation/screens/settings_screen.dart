@@ -43,15 +43,7 @@ class SettingsScreen extends ConsumerWidget {
                           ),
                           Text(user?.buccDesignation ?? ''),
                           Text(user?.studentId ?? ''),
-                          Align(
-                            alignment: Alignment.centerRight,
-                            child: TextButton(
-                              onPressed: () {
-                                // TODO: Navigate to Edit Profile screen
-                              },
-                              child: const Text('Edit'),
-                            ),
-                          ),
+                          Text(user?.email ?? ''),
                         ],
                       ),
                     ),
