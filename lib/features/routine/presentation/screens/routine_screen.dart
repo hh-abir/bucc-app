@@ -290,42 +290,71 @@ class RoutineScreen extends ConsumerWidget {
   }
 
   Widget _buildExamTimetable(List<Course> courses) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8.0),
-      child: DataTable(
-        dataRowMinHeight: 60.0, // Set a minimum height for the rows
-        dataRowMaxHeight: 80.0, // Set a maximum height for the rows
-        columns: const [
-          DataColumn(label: Text('Course')),
-          DataColumn(label: Text('Midterm')),
-          DataColumn(label: Text('Final')),
-        ],
-        rows: courses.map((course) {
-          final midExamDate = course.sectionSchedule?.midExamDate ?? '';
-          final midExamTime =
-              '${course.sectionSchedule?.midExamStartTime ?? ''} - ${course.sectionSchedule?.midExamEndTime ?? ''}';
-          final finalExamDate = course.sectionSchedule?.finalExamDate ?? '';
-          final finalExamTime =
-              '${course.sectionSchedule?.finalExamStartTime ?? ''} - ${course.sectionSchedule?.finalExamEndTime ?? ''}';
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8.0),
+        child: DataTable(
+          dataRowMinHeight: 60.0,
+          dataRowMaxHeight: 80.0,
+          columns: const [
+            DataColumn(label: Text('Course')),
+            DataColumn(label: Text('Midterm')),
+            DataColumn(label: Text('Final')),
+          ],
+          rows: courses.map((course) {
+            final midExamDate = _formatDate(course.sectionSchedule?.midExamDate);
+            final midExamTime = _formatTimeRange(course.sectionSchedule?.midExamStartTime, course.sectionSchedule?.midExamEndTime);
+            final finalExamDate = _formatDate(course.sectionSchedule?.finalExamDate);
+            final finalExamTime = _formatTimeRange(course.sectionSchedule?.finalExamStartTime, course.sectionSchedule?.finalExamEndTime);
 
-          return DataRow(
-            cells: [
-              DataCell(Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8.0),
-                child: Text('${course.courseCode}-${course.sectionName}'),
-              )),
-              DataCell(Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8.0),
-                child: Text('$midExamDate\n$midExamTime'),
-              )),
-              DataCell(Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8.0),
-                child: Text('$finalExamDate\n$finalExamTime'),
-              )),
-            ],
-          );
-        }).toList(),
+            return DataRow(
+              cells: [
+                DataCell(Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8.0),
+                  child: Text('${course.courseCode}-${course.sectionName}'),
+                )),
+                DataCell(Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8.0),
+                  child: Text('$midExamDate\n$midExamTime'),
+                )),
+                DataCell(Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8.0),
+                  child: Text('$finalExamDate\n$finalExamTime'),
+                )),
+              ],
+            );
+          }).toList(),
+        ),
       ),
     );
+  }
+
+  String _formatDate(String? dateString) {
+    if (dateString == null) return 'N/A';
+    try {
+      final date = DateTime.parse(dateString);
+      return '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
+    } catch (e) {
+      return dateString; // Return original string if parsing fails
+    }
+  }
+
+  String _formatTimeRange(String? startTime, String? endTime) {
+    if (startTime == null || endTime == null) return 'N/A';
+    return '${_formatTime(startTime)} - ${_formatTime(endTime)}';
+  }
+
+  String _formatTime(String? timeString) {
+    if (timeString == null) return '';
+    try {
+      final time = TimeOfDay(hour: int.parse(timeString.split(':')[0]), minute: int.parse(timeString.split(':')[1]));
+      final hour = time.hourOfPeriod == 0 ? 12 : time.hourOfPeriod;
+      final minute = time.minute.toString().padLeft(2, '0');
+      final period = time.period == DayPeriod.am ? 'AM' : 'PM';
+      return '$hour:$minute $period';
+    } catch (e) {
+      return timeString; // Return original string if parsing fails
+    }
   }
 }
