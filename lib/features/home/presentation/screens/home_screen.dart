@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import '../../../auth/presentation/providers/user_provider.dart';
 import 'package:bucc_app/features/routine/domain/entities/course_model.dart';
@@ -72,7 +73,8 @@ class HomeScreen extends ConsumerWidget {
               if (_isTimeBetween(currentTime, startTime, endTime)) {
                 ongoingCourse = course;
                 ongoingRoom = course.roomName;
-                ongoingTime = '${_formatTime(schedule.startTime)} - ${_formatTime(schedule.endTime)}';
+                ongoingTime =
+                    '${_formatTime(schedule.startTime)} - ${_formatTime(schedule.endTime)}';
                 break;
               }
             }
@@ -87,7 +89,8 @@ class HomeScreen extends ConsumerWidget {
               if (_isTimeBetween(currentTime, startTime, endTime)) {
                 ongoingCourse = course;
                 ongoingRoom = course.labRoomName;
-                ongoingTime = '${_formatTime(schedule.startTime)} - ${_formatTime(schedule.endTime)}';
+                ongoingTime =
+                    '${_formatTime(schedule.startTime)} - ${_formatTime(schedule.endTime)}';
                 break;
               }
             }
@@ -97,9 +100,11 @@ class HomeScreen extends ConsumerWidget {
 
         if (ongoingCourse != null) {
           return _buildBannerCard(
-            imageUrl: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', // Placeholder image
+            imageUrl:
+                'https://images.unsplash.com/photo-1523240795612-9a054b0db644?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', // Placeholder image
             title: 'Ongoing Class',
-            eventName: '${ongoingCourse.courseCode} - ${ongoingCourse.sectionName}',
+            eventName:
+                '${ongoingCourse.courseCode} - ${ongoingCourse.sectionName}',
             location: ongoingRoom ?? 'N/A',
             time: ongoingTime ?? 'N/A',
           );
@@ -114,37 +119,50 @@ class HomeScreen extends ConsumerWidget {
 
   String _getDayName(int weekday) {
     switch (weekday) {
-      case DateTime.monday: return 'Monday';
-      case DateTime.tuesday: return 'Tuesday';
-      case DateTime.wednesday: return 'Wednesday';
-      case DateTime.thursday: return 'Thursday';
-      case DateTime.friday: return 'Friday';
-      case DateTime.saturday: return 'Saturday';
-      case DateTime.sunday: return 'Sunday';
-      default: return '';
+      case DateTime.monday:
+        return 'Monday';
+      case DateTime.tuesday:
+        return 'Tuesday';
+      case DateTime.wednesday:
+        return 'Wednesday';
+      case DateTime.thursday:
+        return 'Thursday';
+      case DateTime.friday:
+        return 'Friday';
+      case DateTime.saturday:
+        return 'Saturday';
+      case DateTime.sunday:
+        return 'Sunday';
+      default:
+        return '';
     }
   }
 
-  TimeOfDay _parseAmPmTime(String time) {
-    if (time.isEmpty) return const TimeOfDay(hour: 0, minute: 0);
-    final parts = time.split(' ');
-    final timeParts = parts[0].split(':');
-    int hour = int.parse(timeParts[0]);
-    final minute = int.parse(timeParts[1]);
-    final isPM = parts.length > 1 && parts[1].toUpperCase() == 'PM';
-
-    if (isPM && hour < 12) {
-      hour += 12;
-    } else if (!isPM && hour == 12) {
-      hour = 0;
+  TimeOfDay _parseAmPmTime(String timeString) {
+    if (timeString.isEmpty) return const TimeOfDay(hour: 0, minute: 0);
+    try {
+      final format = DateFormat("HH:mm:ss"); // Changed format to HH:mm:ss
+      final dateTime = format.parse(timeString);
+      return TimeOfDay.fromDateTime(dateTime);
+    } catch (e) {
+      // Fallback for unexpected formats, or log the error
+      print('Error parsing time: $timeString - $e');
+      return const TimeOfDay(hour: 0, minute: 0);
     }
-    return TimeOfDay(hour: hour, minute: minute);
   }
 
-  bool _isTimeBetween(TimeOfDay currentTime, TimeOfDay startTime, TimeOfDay endTime) {
+  bool _isTimeBetween(
+    TimeOfDay currentTime,
+    TimeOfDay startTime,
+    TimeOfDay endTime,
+  ) {
     final currentMinutes = currentTime.hour * 60 + currentTime.minute;
     final startMinutes = startTime.hour * 60 + startTime.minute;
     final endMinutes = endTime.hour * 60 + endTime.minute;
+
+    print('Current Time (minutes): $currentMinutes');
+    print('Start Time (minutes): $startMinutes');
+    print('End Time (minutes): $endMinutes');
 
     return currentMinutes >= startMinutes && currentMinutes < endMinutes;
   }
@@ -152,12 +170,12 @@ class HomeScreen extends ConsumerWidget {
   String _formatTime(String? timeString) {
     if (timeString == null || timeString.isEmpty) return '';
     try {
-      final time = TimeOfDay(hour: int.parse(timeString.split(':')[0]), minute: int.parse(timeString.split(':')[1]));
-      final hour = time.hourOfPeriod == 0 ? 12 : time.hourOfPeriod;
-      final minute = time.minute.toString().padLeft(2, '0');
-      final period = time.period == DayPeriod.am ? 'AM' : 'PM';
-      return '$hour:$minute $period';
+      final inputFormat = DateFormat("HH:mm:ss");
+      final dateTime = inputFormat.parse(timeString);
+      final outputFormat = DateFormat("h:mm a");
+      return outputFormat.format(dateTime);
     } catch (e) {
+      print('Error formatting time: $timeString - $e');
       return timeString; // Return original string if parsing fails
     }
   }
@@ -322,7 +340,9 @@ class HomeScreen extends ConsumerWidget {
               height: double.infinity,
             ),
             Container(
-              decoration: BoxDecoration(color: Colors.black.withAlpha((255 * 0.5).round())),
+              decoration: BoxDecoration(
+                color: Colors.black.withAlpha((255 * 0.5).round()),
+              ),
             ),
             Padding(
               padding: const EdgeInsets.all(16.0),
