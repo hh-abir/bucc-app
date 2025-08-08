@@ -1,3 +1,4 @@
+import 'package:bucc_app/core/theme/theme_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -11,6 +12,7 @@ class SettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(userProvider);
+    final themeMode = ref.watch(themeModeProvider);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
@@ -101,9 +103,11 @@ class SettingsScreen extends ConsumerWidget {
                 SwitchListTile(
                   secondary: const Icon(Icons.dark_mode),
                   title: const Text('Dark Mode'),
-                  value: false, // TODO: Implement actual dark mode toggle logic
+                  value: themeMode == ThemeMode.dark,
                   onChanged: (bool value) {
-                    // TODO: Implement dark mode toggle
+                    ref.read(themeModeProvider.notifier).state = value
+                        ? ThemeMode.dark
+                        : ThemeMode.light;
                   },
                 ),
                 const Divider(height: 30),
