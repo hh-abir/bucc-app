@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../../features/auth/data/repositories/token_repository.dart';
+import '../../core/constants/api_constants.dart';
 
 class DioInterceptor extends Interceptor {
   final TokenRepository tokenRepository;
@@ -58,7 +59,7 @@ class DioInterceptor extends Interceptor {
 
     try {
       final response = await Dio().post(
-        'http://localhost:8000/api/v2/auth/refresh-token',
+        "${ApiConstants.baseUrl}/auth/refresh-token",
         data: {'refreshToken': refreshToken},
       );
 

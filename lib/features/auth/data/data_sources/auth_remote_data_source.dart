@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-
+import 'package:bucc_app/core/constants/api_constants.dart';
 import '../../../../../core/di/service_locator.dart';
 
 abstract class AuthRemoteDataSource {
@@ -17,7 +17,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     try {
       print("Attempting to login with email: $email and password: $password");
       final response = await dio.post(
-        'https://0093eeb27b30.ngrok-free.app/api/v2/auth/login',
+        "${ApiConstants.baseUrl}/api/v2/auth/login",
         data: {'email': email, 'password': password},
       );
       return response;

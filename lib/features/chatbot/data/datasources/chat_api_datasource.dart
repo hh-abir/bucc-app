@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:dio/dio.dart';
+import 'package:bucc_app/core/constants/api_constants.dart';
 
 class ChatApiDataSource {
   final Dio dio;
@@ -14,7 +15,7 @@ class ChatApiDataSource {
     };
 
     final response = await dio.post<ResponseBody>(
-      'https://bucc-six.vercel.app/api/chat',
+      '${ApiConstants.aiBaseUrl}/api/chat',
       data: jsonEncode(requestBody),
       options: Options(
         responseType: ResponseType.stream,
